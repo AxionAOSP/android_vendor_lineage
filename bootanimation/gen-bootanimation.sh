@@ -46,9 +46,13 @@ fi
 
 RESOLUTION="$IMAGEWIDTH"x"$IMAGEWIDTH";
 
-for img in $INTERMEDIATES/*/*.png; do
-    convert "$img" -resize $RESOLUTION -colors 256 "$img"
-done
+if grep -q "^dynamic_colors" "$PARAM_DESC_TXT"; then
+    if [ "$RESOLUTION" != "1080x1080" ]; then
+        MAGICK_THREAD_LIMIT=1 printf '%s\0' $INTERMEDIATES/*/*.png | xargs -0 -P 16 -n 16 "$PARAM_MOGRIFY" -alpha deactivate -filter Triangle -resize "$RESOLUTION" -alpha activate -define png:format=png32 -define png:compression-level=9
+    fi
+else
+    MAGICK_THREAD_LIMIT=1 printf '%s\0' $INTERMEDIATES/*/*.png | xargs -0 -P 16 -n 16 "$PARAM_MOGRIFY" -resize "$RESOLUTION" -colors 256
+fi
 
 echo "$IMAGESCALEWIDTH $IMAGESCALEWIDTH 60" > $INTERMEDIATES/desc.txt;
 cat $PARAM_DESC_TXT >> $INTERMEDIATES/desc.txt

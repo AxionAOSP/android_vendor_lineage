@@ -1,3 +1,4 @@
+dynamic_colors part0 #0165FF #96D4FF #4F8DFF #7DAEFF 0 1
 c 1 0 part0
 c 0 0 part1
 c 1 0 part2
